@@ -1,6 +1,6 @@
 # Doação Service
 
-![CI](https://github.com/laissadias/doacao-service/actions/workflows/ci.yml/badge.svg)
+[![CI](https://github.com/laissadias/doacao-service/actions/workflows/ci.yml/badge.svg)](https://github.com/laissadias/doacao-service/actions/workflows/ci.yml)
 
 Microsserviço de doações de uma plataforma de banco de alimentos, que conecta doadores (mercados, padarias, restaurantes) a instituições que recebem os alimentos. Este é o primeiro serviço de um sistema maior, planejado para ser orientado a eventos.
 
@@ -33,6 +33,8 @@ Para parar mantendo os dados do banco:
 ```bash
 docker compose down
 ```
+
+> As credenciais do banco no `docker-compose.yml` são apenas para desenvolvimento local. Em um ambiente real, elas ficariam fora do repositório, em variáveis de ambiente ou em um gerenciador de segredos.
 
 ## Endpoints
 
