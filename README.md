@@ -18,6 +18,16 @@ Microsserviço de doações de uma plataforma de banco de alimentos, que conecta
 
 Pré-requisito: Docker instalado.
 
+1. Crie o arquivo de configuração a partir do modelo e, se quiser, troque a senha:
+
+```bash
+cp .env.example .env
+```
+
+(No PowerShell: `Copy-Item .env.example .env`)
+
+2. Suba tudo:
+
 ```bash
 docker compose up --build
 ```
@@ -34,7 +44,7 @@ Para parar mantendo os dados do banco:
 docker compose down
 ```
 
-> As credenciais do banco no `docker-compose.yml` são apenas para desenvolvimento local. Em um ambiente real, elas ficariam fora do repositório, em variáveis de ambiente ou em um gerenciador de segredos.
+> O arquivo `.env` guarda as credenciais do banco e não é versionado (está no `.gitignore`). O `.env.example` é só um modelo.
 
 ## Endpoints
 
