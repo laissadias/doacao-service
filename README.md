@@ -2,6 +2,8 @@
 
 [![CI](https://github.com/laissadias/doacao-service/actions/workflows/ci.yml/badge.svg)](https://github.com/laissadias/doacao-service/actions/workflows/ci.yml)
 
+Front-end: [doacao-web](https://github.com/laissadias/doacao-web)
+
 Microsserviço de doações de uma plataforma de banco de alimentos, que conecta doadores (mercados, padarias, restaurantes) a instituições que recebem os alimentos. Este é o primeiro serviço de um sistema maior, planejado para ser orientado a eventos.
 
 ## Tecnologias
