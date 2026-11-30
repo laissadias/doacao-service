@@ -42,6 +42,7 @@ public class DoacaoController {
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "Cadastra uma nova doação")
     public Doacao cadastrar(@Valid @RequestBody Doacao doacao) {
+        doacao.setStatus(StatusDoacao.DISPONIVEL);
         return repository.save(doacao);
     }
 
@@ -59,6 +60,36 @@ public class DoacaoController {
         doacao.setNomeDoador(dados.getNomeDoador());
         doacao.setQuantidadeKg(dados.getQuantidadeKg());
         doacao.setValidadeEmDias(dados.getValidadeEmDias());
+
+        return ResponseEntity.ok(repository.save(doacao));
+    }
+
+    @PostMapping("/{id}/reservar")
+    @Operation(summary = "Reserva uma doação disponível")
+    public ResponseEntity<Doacao> reservar(@PathVariable Long id) {
+        Optional<Doacao> existente = repository.findById(id);
+
+        if (existente.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+
+        Doacao doacao = existente.get();
+        doacao.reservar();
+
+        return ResponseEntity.ok(repository.save(doacao));
+    }
+
+    @PostMapping("/{id}/entregar")
+    @Operation(summary = "Marca uma doação reservada como entregue")
+    public ResponseEntity<Doacao> entregar(@PathVariable Long id) {
+        Optional<Doacao> existente = repository.findById(id);
+
+        if (existente.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+
+        Doacao doacao = existente.get();
+        doacao.entregar();
 
         return ResponseEntity.ok(repository.save(doacao));
     }
