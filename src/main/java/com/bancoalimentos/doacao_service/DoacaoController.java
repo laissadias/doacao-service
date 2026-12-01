@@ -16,9 +16,11 @@ import java.util.Optional;
 public class DoacaoController {
 
     private final DoacaoRepository repository;
+    private final EventoPublisher publisher;
 
-    public DoacaoController(DoacaoRepository repository) {
+    public DoacaoController(DoacaoRepository repository, EventoPublisher publisher) {
         this.repository = repository;
+        this.publisher = publisher;
     }
 
     @GetMapping
@@ -43,7 +45,9 @@ public class DoacaoController {
     @Operation(summary = "Cadastra uma nova doação")
     public Doacao cadastrar(@Valid @RequestBody Doacao doacao) {
         doacao.setStatus(StatusDoacao.DISPONIVEL);
-        return repository.save(doacao);
+        Doacao salva = repository.save(doacao);
+        publisher.publicar("CRIADA", salva);
+        return salva;
     }
 
     @PutMapping("/{id}")
@@ -75,8 +79,10 @@ public class DoacaoController {
 
         Doacao doacao = existente.get();
         doacao.reservar();
+        Doacao salva = repository.save(doacao);
+        publisher.publicar("RESERVADA", salva);
 
-        return ResponseEntity.ok(repository.save(doacao));
+        return ResponseEntity.ok(salva);
     }
 
     @PostMapping("/{id}/entregar")
@@ -90,8 +96,10 @@ public class DoacaoController {
 
         Doacao doacao = existente.get();
         doacao.entregar();
+        Doacao salva = repository.save(doacao);
+        publisher.publicar("ENTREGUE", salva);
 
-        return ResponseEntity.ok(repository.save(doacao));
+        return ResponseEntity.ok(salva);
     }
 
     @DeleteMapping("/{id}")

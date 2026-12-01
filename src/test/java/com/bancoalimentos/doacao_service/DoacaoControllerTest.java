@@ -19,6 +19,7 @@ class DoacaoControllerTest {
 
     @Mock
     private DoacaoRepository repository;
+    private EventoPublisher publisher;
 
     @InjectMocks
     private DoacaoController controller;
