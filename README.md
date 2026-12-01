@@ -2,14 +2,26 @@
 
 [![CI](https://github.com/laissadias/doacao-service/actions/workflows/ci.yml/badge.svg)](https://github.com/laissadias/doacao-service/actions/workflows/ci.yml)
 
-Front-end: [doacao-web](https://github.com/laissadias/doacao-web)
+Front-end: [doacao-web](https://github.com/laissadias/doacao-web) · Notificações: [notificacao-service](https://github.com/laissadias/notificacao-service)
 
-Microsserviço de doações de uma plataforma de banco de alimentos, que conecta doadores (mercados, padarias, restaurantes) a instituições que recebem os alimentos. Este é o primeiro serviço de um sistema maior, planejado para ser orientado a eventos.
+Microsserviço de doações de uma plataforma de banco de alimentos, que conecta doadores (mercados, padarias, restaurantes) a instituições que recebem os alimentos. Cada mudança no ciclo de vida de uma doação é publicada como evento no RabbitMQ e consumida pelo `notificacao-service`.
+
+## Arquitetura
+
+```
+doacao-web (Angular) ──► doacao-service (API) ──► PostgreSQL (banco doacoes)
+                               │
+                               ▼ eventos (RabbitMQ)
+                        notificacao-service ──► PostgreSQL (banco notificacoes)
+```
+
+Cada serviço tem o seu próprio banco, e eles se comunicam apenas por mensagens.
 
 ## Tecnologias
 
 - Java 25 e Spring Boot 4
 - Spring Data JPA e PostgreSQL
+- RabbitMQ (mensageria orientada a eventos)
 - Validação com Bean Validation
 - Swagger / OpenAPI (springdoc)
 - Testes com JUnit 5 e Mockito
@@ -20,25 +32,33 @@ Microsserviço de doações de uma plataforma de banco de alimentos, que conecta
 
 Pré-requisito: Docker instalado.
 
-1. Crie o arquivo de configuração a partir do modelo e, se quiser, troque a senha:
+1. Clone os dois serviços **na mesma pasta**, lado a lado:
 
 ```bash
+git clone https://github.com/laissadias/doacao-service
+git clone https://github.com/laissadias/notificacao-service
+```
+
+2. Crie o arquivo de configuração a partir do modelo e, se quiser, troque as senhas:
+
+```bash
+cd doacao-service
 cp .env.example .env
 ```
 
 (No PowerShell: `Copy-Item .env.example .env`)
 
-2. Suba tudo:
+3. Suba tudo:
 
 ```bash
 docker compose up --build
 ```
 
-A API sobe em `http://localhost:8080` e a documentação interativa (Swagger) em:
-
-```
-http://localhost:8080/swagger-ui/index.html
-```
+| Serviço | Endereço |
+|---|---|
+| API de doações (Swagger) | http://localhost:8080/swagger-ui/index.html |
+| API de notificações | http://localhost:8081/notificacoes |
+| Painel do RabbitMQ | http://localhost:15672 |
 
 Para parar mantendo os dados do banco:
 
@@ -46,7 +66,7 @@ Para parar mantendo os dados do banco:
 docker compose down
 ```
 
-> O arquivo `.env` guarda as credenciais do banco e não é versionado (está no `.gitignore`). O `.env.example` é só um modelo.
+> O arquivo `.env` guarda as credenciais e não é versionado (está no `.gitignore`). O `.env.example` é só um modelo.
 
 ## Endpoints
 
@@ -56,18 +76,13 @@ docker compose down
 | GET | `/doacoes/{id}` | Busca uma doação pelo id |
 | POST | `/doacoes` | Cadastra uma doação |
 | PUT | `/doacoes/{id}` | Atualiza uma doação |
+| POST | `/doacoes/{id}/reservar` | Reserva uma doação disponível |
+| POST | `/doacoes/{id}/entregar` | Marca uma doação reservada como entregue |
 | DELETE | `/doacoes/{id}` | Remove uma doação |
 
-Exemplo de corpo para `POST /doacoes`:
+## Eventos publicados
 
-```json
-{
-  "alimento": "Feijão",
-  "nomeDoador": "Padaria Bom Pão",
-  "quantidadeKg": 25.5,
-  "validadeEmDias": 5
-}
-```
+Exchange `doacoes.eventos` (tipo topic), com as chaves de roteamento `doacao.criada`, `doacao.reservada` e `doacao.entregue`.
 
 ## Testes
 
@@ -79,7 +94,6 @@ Os testes rodam automaticamente a cada push, pelo GitHub Actions.
 
 ## Próximos passos
 
-- Serviço de notificações consumindo eventos (mensageria)
 - Autenticação com Keycloak
-- Front-end em Angular
-- Deploy na AWS com Terraform
+- Testes de integração
+- Painel de notificações no front-end
