@@ -7,6 +7,7 @@ Front-end: [doacao-web](https://github.com/laissadias/doacao-web) · Notificaç�
 Microsserviço de doações de uma plataforma de banco de alimentos, que conecta doadores (mercados, padarias, restaurantes) a instituições que recebem os alimentos. Cada mudança no ciclo de vida de uma doação é publicada como evento no RabbitMQ e consumida pelo `notificacao-service`.
 
 ## Arquitetura
+![Arquitetura do sistema](docs/arquitetura.png)
 
 ```
 doacao-web (Angular) ──► doacao-service (API) ──► PostgreSQL (banco doacoes)
@@ -86,7 +87,7 @@ Exchange `doacoes.eventos` (tipo topic), com as chaves de roteamento `doacao.cri
 
 ## Testes
 
-```bash
+```bash 
 ./mvnw test
 ```
 
